@@ -1,0 +1,15 @@
+# Yazi setup
+# Full reference: https://yazi-rs.github.io/docs/configuration/yazi/
+
+[mgr]
+show_hidden = false
+show_symlink = true
+
+[opener]
+open = [{ run = 'xdg-open %s1', desc = "Open" }]
+edit = [{ run = 'zeditor %s', block = true, desc = "Edit with Zed" }]
+
+[open]
+prepend_rules = [
+  { mime = "text/*", use = "open" },
+]

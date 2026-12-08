@@ -1,0 +1,90 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 32,
+  "modules-left": [
+    "custom/launcher",
+    "hyprland/workspaces",
+    "cpu",
+    "memory",
+    "disk",
+    "custom/cpu_temp",
+    "custom/network_traffic",
+    "custom/updates"
+  ],
+  "modules-center": ["hyprland/window"],
+  "modules-right": [
+    "pulseaudio",
+    "mpris",
+    "clock",
+    "tray",
+    "custom/power"
+  ],
+  "hyprland/workspaces": {
+    "format": "{icon}",
+    "format-icons": {
+      "1": "",
+      "2": "",
+      "3": "",
+      "focused": "",
+      "default": ""
+    }
+  },
+  "custom/launcher": {
+    "format": "",
+    "tooltip-format": "Launcher",
+    "on-click": "hyprlauncher"
+  },
+  "custom/power": {
+    "format": "⏻",
+    "tooltip": false,
+    "on-click": "wlogout -b 3"
+  },
+  "custom/keyboard-layout": {
+    "exec": "hyprctl getoption input:kb_layout | awk -F': ' '/^str:/{print $2}'",
+    "interval": 5
+  },
+  "custom/updates": {
+    "exec": "checkupdates 2>/dev/null | wc -l",
+    "interval": 3600,
+    "format": "{} updates"
+  },
+  "custom/network_traffic": {
+    "exec": "~/.config/waybar/scripts/traffic.sh",
+    "interval": 1
+  },
+  "custom/cpu_temp": {
+    "exec": "~/.config/waybar/scripts/cpu_temp.sh",
+    "interval": 5,
+    "format": " {}°C",
+    "tooltip": false
+  },
+  "cpu": {
+    "format": "{usage}% "
+  },
+  "memory": {
+    "format": " {percentage}% "
+  },
+  "disk": {
+    "interval": 30,
+    "format": " {percentage_used}% ",
+    "path": "/home"
+  },
+  "clock": {
+    "format": "{:%H:%M}",
+    "tooltip-format": "{:%A, %B %d, %Y}"
+  },
+  "mpris": {
+    "format": "{status_icon} {artist} - {title}",
+    "player-icons": {},
+    "status-icons": {
+      "playing": "",
+      "paused": "",
+      "stopped": ""
+    },
+    "tooltip-format": "{artist} - {title}"
+  },
+  "tray": {
+    "spacing": 10
+  }
+}

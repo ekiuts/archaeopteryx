@@ -1,0 +1,24 @@
+# Keep machine-private material out of the repo.
+secrets/
+*.key
+*.pem
+
+# Local dotfiles not tracked here.
+.cache/
+.local/
+.config/
+.var/
+.gitconfig
+
+# Self-extracting USB installer builds.
+dist/
+
+# Exclude generated files
+.DS_Store
+._.DS_Store
+.idea
+.Trashes
+.vscode
+Desktop.ini
+ehthumbs.db
+Thumbs.db

@@ -1,0 +1,87 @@
+* {
+  border: none;
+  border-radius: 0;
+  font-family: "JetBrainsMono Nerd Font", "Font Awesome 6 Free", monospace;
+  font-size: 13px;
+  min-height: 0;
+}
+
+window#waybar {
+  background: rgba(20, 20, 25, 0.55);
+  color: #e0e0e0;
+  border-radius: 0;
+  margin: 4px 8px;
+}
+
+window#waybar.hidden {
+  opacity: 0.2;
+}
+
+#workspaces button {
+  padding: 0 10px 0 6px;
+  color: #888;
+  border-radius: 8px;
+}
+
+#workspaces button.active {
+  color: #33ccff;
+  background: rgba(51, 204, 255, 0.15);
+}
+
+#workspaces button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+#clock,
+#cpu,
+#custom-cpu_temp,
+#memory,
+#disk,
+#network,
+#pulseaudio,
+#playerctl,
+#tray,
+#idle_inhibitor,
+#custom-launcher,
+#custom-power,
+#custom-updates,
+#custom-keyboard-layout,
+#custom-network_traffic,
+#hyprland-window {
+  padding: 0 8px;
+  background: transparent;
+  border-radius: 8px;
+}
+
+#custom-launcher {
+  padding: 0 15px 0 10px;
+}
+
+#custom-power {
+  color: #00ff99;
+  padding: 0 16px 0 8px;
+}
+
+#custom-cpu_temp {
+  color: #ffcc00;
+}
+
+#network.disconnected {
+  color: #ff5555;
+}
+
+#pulseaudio.muted {
+  color: #ff5555;
+}
+
+tooltip {
+  background: rgba(20, 20, 25, 0.92);
+  color: #e0e0e0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+tooltip label {
+  color: #e0e0e0;
+}
