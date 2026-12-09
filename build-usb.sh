@@ -9,7 +9,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-OUT="$ROOT/dist/archaeopteryx-usb.run"
+OUT="$ROOT/dist/repo-usb.run"
 WITH_SECRETS=0
 
 usage() {
@@ -19,7 +19,7 @@ Usage: ./build-usb.sh [options]
   --with-secrets     Include ./secrets (GPG/SSH keys) in the executable.
                      Only do this for a trusted, encrypted USB stick.
   --output PATH      Write the executable to PATH instead of
-                     ./dist/archaeopteryx-usb.run.
+                     ./dist/repo-usb.run.
   -h, --help         Show this help.
 EOF
 }
@@ -45,7 +45,7 @@ for f in setup.sh install.sh post-install.sh config system .bashrc .bash_profile
     fi
 done
 
-TMP="$(mktemp -d "${TMPDIR:-/tmp}/archaeopteryx-usb-build.XXXXXXXX")"
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/repo-usb-build.XXXXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 
 LIST="$TMP/files"
@@ -70,7 +70,7 @@ tar --null -czf "$PAYLOAD" -C "$ROOT" -T "$LIST"
 
 cat > "$HEADER" <<'HEADER_EOF'
 #!/usr/bin/env bash
-# Self-extracting Arch Linux archaeopteryx installer.
+# Self-extracting Arch Linux repo installer.
 #
 # Run this on a booted Arch Linux system as your normal user. It uses sudo for
 # system packages and files. It is a system bootstrap, not a bootable Arch ISO.
@@ -81,11 +81,11 @@ SELF="$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")"
 case "${1:-}" in
     -h|--help)
         cat <<'USAGE'
-Usage: ./archaeopteryx-usb.run [setup.sh options]
+Usage: ./repo-usb.run [setup.sh options]
 
-Extracts this self-contained archaeopteryx bundle, then runs setup.sh with
---copy-archaeopteryx. Repo files are copied into $HOME; anything replaced is moved
-to ~/.archaeopteryx-backup/<timestamp>-<pid>/.
+Extracts this self-contained repo bundle, then runs setup.sh with
+--copy-repo. Repo files are copied into $HOME; anything replaced is moved
+to ~/.repo-backup/<timestamp>-<pid>/.
 
 Pass-through options:
   --run-post-install    install optional packages without asking
@@ -112,28 +112,28 @@ if ! command -v pacman >/dev/null 2>&1; then
     exit 1
 fi
 
-PAYLOAD_LINE="$(LC_ALL=C awk '/^__ARCHAEOPTERYX_PAYLOAD_BELOW__$/ { print NR + 1; exit }' "$SELF")"
+PAYLOAD_LINE="$(LC_ALL=C awk '/^__REPO_PAYLOAD_BELOW__$/ { print NR + 1; exit }' "$SELF")"
 if [ -z "$PAYLOAD_LINE" ]; then
     echo "Could not find the embedded payload in $SELF." >&2
     exit 1
 fi
 
-TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/archaeopteryx-usb.XXXXXXXX")"
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/repo-usb.XXXXXXXX")"
 cleanup() { rm -rf "$TMP_DIR"; }
 trap cleanup EXIT
 
 echo "[usb] Extracting bundle to $TMP_DIR"
 tail -n +"$PAYLOAD_LINE" "$SELF" | tar -xz -C "$TMP_DIR"
 
-export ARCHAEOPTERYX_USB_ROOT="${ARCHAEOPTERYX_USB_ROOT:-$(cd "$(dirname "$SELF")" && pwd)}"
-export ARCHAEOPTERYX_BUNDLE=1
+export REPO_USB_ROOT="${REPO_USB_ROOT:-$(cd "$(dirname "$SELF")" && pwd)}"
+export REPO_BUNDLE=1
 
 echo "[usb] Starting setup (copy mode; existing dotfiles are backed up)"
 cd "$TMP_DIR"
-bash ./setup.sh --copy-archaeopteryx "$@"
+bash ./setup.sh --copy-repo "$@"
 
 exit 0
-__ARCHAEOPTERYX_PAYLOAD_BELOW__
+__REPO_PAYLOAD_BELOW__
 HEADER_EOF
 
 cat "$HEADER" "$PAYLOAD" > "$FINAL"

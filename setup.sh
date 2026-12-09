@@ -13,20 +13,20 @@
 # skipped (a plain desktop install). See section 8.
 set -euo pipefail
 
-ARCHAEOPTERYX_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ─────────────────────────────────────────────
 # OPTIONS
 # ─────────────────────────────────────────────
-COPY_ARCHAEOPTERYX=0
-POST_INSTALL_ACTION="${ARCHAEOPTERYX_POST_INSTALL:-ask}"
+COPY_REPO=0
+POST_INSTALL_ACTION="${REPO_POST_INSTALL:-ask}"
 POST_INSTALL_ONLY=0
 
 usage() {
     cat <<'EOF'
 Usage: ./setup.sh [options]
 
-  --copy-archaeopteryx Copy repo files into $HOME (replace + back up existing
+  --copy-repo Copy repo files into $HOME (replace + back up existing
                        files) instead of symlinking them.
   --run-post-install   Run post-install.sh without asking.
   --skip-post-install  Skip post-install.sh without asking.
@@ -39,7 +39,7 @@ EOF
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        --copy-archaeopteryx) COPY_ARCHAEOPTERYX=1 ;;
+        --copy-repo) COPY_REPO=1 ;;
         --run-post-install) POST_INSTALL_ACTION="run" ;;
         --skip-post-install) POST_INSTALL_ACTION="skip" ;;
         --post-install-only) POST_INSTALL_ONLY=1 ;;
@@ -51,11 +51,11 @@ done
 
 case "$POST_INSTALL_ACTION" in
     ask|run|skip) ;;
-    *) echo "setup.sh: invalid ARCHAEOPTERYX_POST_INSTALL value: $POST_INSTALL_ACTION" >&2; exit 2 ;;
+    *) echo "setup.sh: invalid REPO_POST_INSTALL value: $POST_INSTALL_ACTION" >&2; exit 2 ;;
 esac
 
 if [ "$POST_INSTALL_ONLY" = 1 ]; then
-    exec "$ARCHAEOPTERYX_DIR/post-install.sh"
+    exec "$REPO_DIR/post-install.sh"
 fi
 
 # ─────────────────────────────────────────────
@@ -152,22 +152,10 @@ fi
 # 3. Dotfiles (symlink or copy configs into $HOME)
 # ─────────────────────────────────────────────
 INSTALL_ARGS=()
-if [ "$COPY_ARCHAEOPTERYX" = 1 ]; then
+if [ "$COPY_REPO" = 1 ]; then
     INSTALL_ARGS+=(--copy --no-adopt)
 fi
-"$ARCHAEOPTERYX_DIR/install.sh" "${INSTALL_ARGS[@]}"
-
-# In the USB bundle flow the repo is extracted to a temp dir that is deleted on
-# exit, so persist a copy under ~/Repositories/archaeopteryx for later re-runs/edits.
-# A git-cloned checkout (or an existing copy) is left untouched.
-if [ -n "${ARCHAEOPTERYX_BUNDLE:-}" ]; then
-    REPO_HOME="$HOME/Repositories/archaeopteryx"
-    if [ ! -d "$REPO_HOME" ]; then
-        say "Copying repo to $REPO_HOME"
-        mkdir -p "$HOME/Repositories"
-        cp -a "$ARCHAEOPTERYX_DIR" "$REPO_HOME"
-    fi
-fi
+"$REPO_DIR/install.sh" "${INSTALL_ARGS[@]}"
 
 # ─────────────────────────────────────────────
 # 4. Services
@@ -208,9 +196,9 @@ say "Note: group changes apply on the next login."
 # ─────────────────────────────────────────────
 # 6. System files (ly login manager, snapper, zram)
 # ─────────────────────────────────────────────
-sudo install -Dm644 "$ARCHAEOPTERYX_DIR/system/ly/config.ini" /etc/ly/config.ini
-sudo install -Dm644 "$ARCHAEOPTERYX_DIR/system/systemd/zram-generator.conf" /etc/systemd/zram-generator.conf
-sudo install -Dm644 "$ARCHAEOPTERYX_DIR/system/systemd/grub-btrfsd.service.d/override.conf" \
+sudo install -Dm644 "$REPO_DIR/system/ly/config.ini" /etc/ly/config.ini
+sudo install -Dm644 "$REPO_DIR/system/systemd/zram-generator.conf" /etc/systemd/zram-generator.conf
+sudo install -Dm644 "$REPO_DIR/system/systemd/grub-btrfsd.service.d/override.conf" \
     /etc/systemd/system/grub-btrfsd.service.d/override.conf
 
 # Snapper configs for btrfs (skip hooks/timers if root isn't btrfs).
@@ -226,7 +214,7 @@ fi
 sudo systemctl daemon-reload
 
 if [ "$SNAPPER_ROOT_OK" = 1 ]; then
-    sudo install -Dm644 "$ARCHAEOPTERYX_DIR"/system/pacman.d/hooks/*.hook /etc/pacman.d/hooks/
+    sudo install -Dm644 "$REPO_DIR"/system/pacman.d/hooks/*.hook /etc/pacman.d/hooks/
     sudo systemctl enable --now snapper-cleanup.timer snapper-timeline.timer 2>/dev/null || true
     sudo systemctl enable --now grub-btrfsd 2>/dev/null || true
 else
@@ -313,24 +301,21 @@ USB_ROOT=""
 USB_SEARCH_BASES=()
 # The USB bundle exports its own directory so an arch_install folder next to
 # the executable is found even if the USB is mounted somewhere unusual.
-if [ -n "${ARCHAEOPTERYX_USB_ROOT:-}" ]; then
-    USB_SEARCH_BASES+=("$ARCHAEOPTERYX_USB_ROOT")
+if [ -n "${REPO_USB_ROOT:-}" ]; then
+    USB_SEARCH_BASES+=("$REPO_USB_ROOT")
 fi
 USB_SEARCH_BASES+=(/run/media "$HOME" /media /mnt)
 for base in "${USB_SEARCH_BASES[@]}"; do
-    if [ -d "$base" ]; then
-        while IFS= read -r -d '' dir; do
-            if [ -d "$dir/arch_install" ]; then
-                USB_ROOT="$dir/arch_install"
-                break 2
-            fi
-        done < <(find "$base" -maxdepth 3 -type d -name 'arch_install' -print0 2>/dev/null)
-    fi
+  [ -d "$base" ] || continue
+  while IFS= read -r -d '' cand; do
+    USB_ROOT="$cand"   # cand is the arch_install dir itself
+    break 2
+  done < <(find "$base" -maxdepth 3 -type d -name 'arch_install' -print0 2>/dev/null)
 done
 
 # A bundle built with --with-secrets has secrets/ in the extracted repo.
-if [ -z "$USB_ROOT" ] && [ -d "$ARCHAEOPTERYX_DIR/secrets" ]; then
-    USB_ROOT="$ARCHAEOPTERYX_DIR/secrets"
+if [ -z "$USB_ROOT" ] && [ -d "$REPO_DIR/secrets" ]; then
+    USB_ROOT="$REPO_DIR/secrets"
     say "Using GPG/SSH keys bundled with this installer."
 fi
 
@@ -460,7 +445,7 @@ esac
 
 if [ "$RUN_POST_INSTALL" = 1 ]; then
     say "Running optional post-install..."
-    if ! "$ARCHAEOPTERYX_DIR/post-install.sh"; then
+    if ! "$REPO_DIR/post-install.sh"; then
         say "post-install failed (the basic setup is still complete)." >&2
     fi
 fi
@@ -473,7 +458,7 @@ git config --global --list | grep -E "user\.(name|email)|user\.signingkey|commit
 ls -l "$HOME/.config" 2>/dev/null | grep '^l' || true
 say "Reboot, then log in at the ly prompt and choose the Hyprland session."
 if [ "$RUN_POST_INSTALL" = 0 ]; then
-    if [ -n "${ARCHAEOPTERYX_BUNDLE:-}" ]; then
+    if [ -n "${REPO_BUNDLE:-}" ]; then
         say "Optional extras can be installed later by re-running the USB installer with --post-install-only."
     else
         say "Optional extras can be installed later with: ./setup.sh --post-install-only"

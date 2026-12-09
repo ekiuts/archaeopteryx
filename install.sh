@@ -12,11 +12,11 @@
 # Idempotent - safe to re-run.
 set -euo pipefail
 
-ARCHAEOPTERYX_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOME_DIR="${HOME:?HOME is not set}"
 MODE="link"
 ADOPT=1
-BACKUP_DIR="$HOME_DIR/.archaeopteryx-backup/$(date +%Y%m%d-%H%M%S)-$$"
+BACKUP_DIR="$HOME_DIR/.repo-backup/$(date +%Y%m%d-%H%M%S)-$$"
 
 usage() {
     cat <<'EOF'
@@ -39,13 +39,7 @@ while [ $# -gt 0 ]; do
     shift
 done
 
-say() { printf '\033[1;36m[archaeopteryx]\033[0m %s\n' "$*"; }
-
-# The archaeopteryx repo lives under ~/Repositories; make sure the folder exists.
-if [ ! -d "$HOME_DIR/Repositories" ]; then
-    mkdir -p "$HOME_DIR/Repositories"
-    say "MKDIR $HOME_DIR/Repositories"
-fi
+say() { printf '\033[1;36m[repo]\033[0m %s\n' "$*"; }
 
 backup_target() {
     local target="$1"
@@ -88,7 +82,7 @@ same_content() {
 link() {
     local rel="$1"
     local target="$HOME_DIR/$2"
-    local source="$ARCHAEOPTERYX_DIR/$rel"
+    local source="$REPO_DIR/$rel"
     local current
 
     mkdir -p "$(dirname "$target")"
@@ -120,7 +114,7 @@ link() {
 copy() {
     local rel="$1"
     local target="$HOME_DIR/$2"
-    local source="$ARCHAEOPTERYX_DIR/$rel"
+    local source="$REPO_DIR/$rel"
 
     if [ ! -e "$source" ] && [ ! -L "$source" ]; then
         say "MISSING $source" >&2

@@ -137,8 +137,8 @@ shows a solid dark background with time + date (see `config/hypr/hyprlock.conf`)
 3. (Optional) Plug in the USB with your `arch_install/` key backup (`.gitconfig`,
    `.ssh/`, `.gnupg/`), then clone and bootstrap:
    ```sh
-   git clone <this-repo> ~/Repositories/archaeopteryx
-   cd ~/Repositories/archaeopteryx && ./setup.sh
+   git clone <this-repo>
+   cd repo && ./setup.sh
    ```
 4. Reboot and log in at the **ly** prompt, choosing the Hyprland session.
 5. (Optional) Install extra apps/tools:
@@ -187,26 +187,24 @@ Build a single executable containing the repo:
 
 ```sh
 ./build-usb.sh
-# -> dist/archaeopteryx-usb.run
+# -> dist/repo-usb.run
 ```
 
-Copy `dist/archaeopteryx-usb.run` to a USB stick, boot the target Arch installation,
+Copy `dist/repo-usb.run` to a USB stick, boot the target Arch installation,
 and run it as your normal user:
 
 ```sh
-./archaeopteryx-usb.run
+./repo-usb.run
 # If the USB filesystem does not preserve the executable bit:
-bash ./archaeopteryx-usb.run
+bash ./repo-usb.run
 ```
 
 The executable extracts the bundle to a temporary directory and runs
-`setup.sh --copy-archaeopteryx`, so:
+`setup.sh --copy-repo`, so:
 
 - The repo's version of every dotfile is **copied** into `$HOME`; existing real
   files are never adopted back into the repo.
-- The repo itself is copied to `~/Repositories/archaeopteryx` so it can be re-run or
-  edited later (the bundle's temp directory is deleted on exit).
-- Anything replaced is moved to `~/.archaeopteryx-backup/<timestamp>-<pid>/` first.
+- Anything replaced is moved to `~/.repo-backup/<timestamp>-<pid>/` first.
 - After the base install, it asks whether to run `post-install.sh` (default:
   skip). Use `--run-post-install` or `--skip-post-install` to answer
   non-interactively.
