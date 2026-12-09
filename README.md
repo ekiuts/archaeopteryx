@@ -12,7 +12,7 @@ fresh Arch install.
 ```
 ├── install.sh               symlink/copy repo files into $HOME
 ├── setup.sh                 one-command bootstrap for a fresh Arch install
-├── build-usb.sh             build a self-extracting USB installer
+├── build.sh             build a self-extracting USB installer
 ├── README.md                this document
 ├── .bashrc / .bash_profile
 ├── config/                  mirrors ~/.config
@@ -71,7 +71,7 @@ Num Lock is enabled at the ly prompt (`numlock = true` in `system/ly/config.ini`
 | ------------------------- | -------------------------------------- |
 | `W-K`                     | Terminal (kitty)                       |
 | `W-Z`                     | Editor (zed)                           |
-| `W-B`                     | Browser (zen)                          |
+| `W-B`                     | Browser (librewolf)                    |
 | `W-T`                     | Files (thunar)                         |
 | `W-M`                     | Editor (kitty micro)                   |
 | `W-V`                     | Media (mpv --idle=yes)                 |
@@ -186,17 +186,17 @@ run it; answer `y` to install the extras or press Enter to skip.
 Build a single executable containing the repo:
 
 ```sh
-./build-usb.sh
-# -> dist/repo-usb.run
+./build.sh
+# -> dist/desktop.run
 ```
 
-Copy `dist/repo-usb.run` to a USB stick, boot the target Arch installation,
+Copy `dist/desktop.run` to a USB stick, boot the target Arch installation,
 and run it as your normal user:
 
 ```sh
-./repo-usb.run
+./desktop.run
 # If the USB filesystem does not preserve the executable bit:
-bash ./repo-usb.run
+bash ./desktop.run
 ```
 
 The executable extracts the bundle to a temporary directory and runs
@@ -216,7 +216,7 @@ next to the executable on the USB, containing `.gitconfig`, `.gnupg/`, and
 signing key). GPG public keys, ownertrust, and
 `private-keys-v1.d/*.key` files are restored automatically; SSH keys are copied
 with `0600` permissions. Alternatively, build with
-`./build-usb.sh --with-secrets` to embed `./secrets` in the executable (only
+`./build.sh --with-secrets` to embed `./secrets` in the executable (only
 for a trusted/encrypted USB).
 
 The executable bootstraps an already-booted Arch system; it is not a bootable

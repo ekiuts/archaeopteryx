@@ -8,7 +8,7 @@
 #
 # Git identity (name/email/signing key) is not stored in this repo. If an
 # `arch_install/` USB key backup (or a `secrets/` bundle built with
-# `build-usb.sh --with-secrets`) is present, identity is read from its
+# `build.sh --with-secrets`) is present, identity is read from its
 # `.gitconfig` and SSH/commit-signing are set up. Without it, those steps are
 # skipped (a plain desktop install). See section 8.
 set -euo pipefail

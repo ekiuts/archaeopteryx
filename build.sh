@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# build-usb.sh - build a self-extracting USB installer from this repo.
+# build.sh - build a self-extracting installer from this repo.
 #
 # The resulting executable contains the repo's working tree (tracked files plus
 # untracked, non-ignored files). Copy it to a USB stick and run it on a fresh
@@ -9,17 +9,17 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-OUT="$ROOT/dist/repo-usb.run"
+OUT="$ROOT/dist/desktop.run"
 WITH_SECRETS=0
 
 usage() {
     cat <<'EOF'
-Usage: ./build-usb.sh [options]
+Usage: ./build.sh [options]
 
   --with-secrets     Include ./secrets (GPG/SSH keys) in the executable.
                      Only do this for a trusted, encrypted USB stick.
   --output PATH      Write the executable to PATH instead of
-                     ./dist/repo-usb.run.
+                     ./dist/desktop.run.
   -h, --help         Show this help.
 EOF
 }
@@ -28,19 +28,19 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --with-secrets) WITH_SECRETS=1 ;;
         --output)
-            [ $# -ge 2 ] || { echo "build-usb.sh: --output needs a path" >&2; exit 2; }
+            [ $# -ge 2 ] || { echo "build.sh: --output needs a path" >&2; exit 2; }
             OUT="$2"
             shift
             ;;
         -h|--help) usage; exit 0 ;;
-        *) echo "build-usb.sh: unknown option: $1" >&2; usage >&2; exit 2 ;;
+        *) echo "build.sh: unknown option: $1" >&2; usage >&2; exit 2 ;;
     esac
     shift
 done
 
 for f in setup.sh install.sh post-install.sh config system .bashrc .bash_profile; do
     if [ ! -e "$ROOT/$f" ]; then
-        echo "build-usb.sh: missing required repo path: $f" >&2
+        echo "build.sh: missing required repo path: $f" >&2
         exit 1
     fi
 done
@@ -81,7 +81,7 @@ SELF="$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")"
 case "${1:-}" in
     -h|--help)
         cat <<'USAGE'
-Usage: ./repo-usb.run [setup.sh options]
+Usage: ./desktop.run [setup.sh options]
 
 Extracts this self-contained repo bundle, then runs setup.sh with
 --copy-repo. Repo files are copied into $HOME; anything replaced is moved
