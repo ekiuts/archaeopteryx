@@ -78,7 +78,7 @@ PACKAGES=(
     waybar mako wl-clipboard cliphist brightnessctl
 
     # Terminal + basic file manager + browser (desktop is usable out of the box)
-    kitty thunar thunar-archive-plugin gvfs tumbler ffmpegthumbnailer udiskie lynx
+    kitty thunar thunar-archive-plugin gvfs tumbler ffmpegthumbnailer udiskie lynx librewolf
 
     # Audio (PipeWire)
     pipewire pipewire-alsa pipewire-jack pipewire-pulse wireplumber

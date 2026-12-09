@@ -41,7 +41,7 @@ PACKAGES=(
 AUR_PACKAGES=(
     # xpadneo-dkms: DKMS driver for Bluetooth Xbox One/Series controllers.
     # Useful for Steam/controller use over Bluetooth.
-    xpadneo-dkms zen-browser
+    xpadneo-dkms ziggity
 )
 
 if ! have pacman; then
