@@ -28,20 +28,13 @@ PACKAGES=(
     wget zip unzip
 
     # Virtualization / emulation (optional)
-    libisoburn mtools vice
+    libisoburn mtools
 
     # Hardware diagnostics (AMD/VAAPI/VDPAU)
     libva-utils vdpauinfo libvdpau-va-gl vulkan-radeon
 
     # Printing (enable cups services after install if you need them)
     cups cups-pk-helper system-config-printer
-)
-
-# Optional AUR packages
-AUR_PACKAGES=(
-    # xpadneo-dkms: DKMS driver for Bluetooth Xbox One/Series controllers.
-    # Useful for Steam/controller use over Bluetooth.
-    xpadneo-dkms ziggity
 )
 
 if ! have pacman; then
