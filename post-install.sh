@@ -62,5 +62,5 @@ fi
 
 say "Optional post-install complete."
 say "Notes:"
-say "  - Default browser is Librewolf (W-B). Install another browser if you prefer."
+say "  - Default browser is Brave (W-B). Install another browser if you prefer."
 say "  - Steam/lutris/rustup were intentionally left out; install separately if needed."

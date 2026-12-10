@@ -4,7 +4,7 @@ local mainMod = "SUPER"
 -- Launchers / apps
 hl.bind(mainMod .. " + K",            hl.dsp.exec_cmd("kitty"))
 hl.bind(mainMod .. " + Z",            hl.dsp.exec_cmd("zeditor"))
-hl.bind(mainMod .. " + B",            hl.dsp.exec_cmd("librewolf"))
+hl.bind(mainMod .. " + B",            hl.dsp.exec_cmd("brave"))
 hl.bind(mainMod .. " + T",            hl.dsp.exec_cmd("thunar"))
 hl.bind(mainMod .. " + M",            hl.dsp.exec_cmd("kitty micro"))
 hl.bind(mainMod .. " + V",            hl.dsp.exec_cmd("mpv --idle=yes"))

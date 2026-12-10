@@ -71,7 +71,7 @@ Num Lock is enabled at the ly prompt (`numlock = true` in `system/ly/config.ini`
 | ------------------------- | -------------------------------------- |
 | `W-K`                     | Terminal (kitty)                       |
 | `W-Z`                     | Editor (zed)                           |
-| `W-B`                     | Browser (librewolf)                    |
+| `W-B`                     | Browser (brave)                        |
 | `W-T`                     | Files (thunar)                         |
 | `W-M`                     | Editor (kitty micro)                   |
 | `W-V`                     | Media (mpv --idle=yes)                 |
