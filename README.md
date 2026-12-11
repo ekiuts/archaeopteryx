@@ -141,6 +141,8 @@ shows a solid dark background with time + date (see `config/hypr/hyprlock.conf`)
    git clone <this-repo>
    cd repo && ./setup.sh
    ```
+   If the stick isn't auto-mounted (TTY-only install): `lsblk -f` to find it,
+   then `sudo mkdir -p /mnt/usb && sudo mount /dev/disk/by-label/<LABEL> /mnt/usb`.
 4. Reboot and log in at the **ly** prompt, choosing the Hyprland session.
 5. (Optional) Install extra apps/tools:
    ```sh
@@ -199,6 +201,9 @@ and run it as your normal user:
 # If the USB filesystem does not preserve the executable bit:
 bash ./desktop.run
 ```
+
+If the stick isn't auto-mounted (TTY-only install): `lsblk -f` to find it, then
+`sudo mkdir -p /mnt/usb && sudo mount /dev/disk/by-label/<LABEL> /mnt/usb`.
 
 The executable extracts the bundle to a temporary directory and runs
 `setup.sh --copy-repo`, so:

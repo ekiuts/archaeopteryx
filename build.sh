@@ -112,6 +112,10 @@ if ! command -v pacman >/dev/null 2>&1; then
     exit 1
 fi
 
+LOG_FILE="${LOG_FILE:-$HOME/desktop-install-$(date +%Y%m%d-%H%M%S).log}"
+exec > >(tee -a "$LOG_FILE") 2>&1
+echo "[usb] Logging to $LOG_FILE"
+
 PAYLOAD_LINE="$(LC_ALL=C awk '/^__REPO_PAYLOAD_BELOW__$/ { print NR + 1; exit }' "$SELF")"
 if [ -z "$PAYLOAD_LINE" ]; then
     echo "Could not find the embedded payload in $SELF." >&2

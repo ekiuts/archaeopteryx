@@ -344,20 +344,26 @@ if [ -n "$USB_ROOT" ]; then
         restore_gnupg "$USB_ROOT" || true
     fi
 
-    # Restore SSH keys
+    # Restore SSH keys. Copy the whole tree (hidden files included) and skip
+    # agent sockets captured from a live ~/.ssh, so one odd entry can never
+    # abort the rest of the setup.
     if [ -d "$USB_ROOT/.ssh" ]; then
-        say "Copying SSH keys..."
-        mkdir -p "$HOME/.ssh"
-        chmod 700 "$HOME/.ssh"
-        for keyfile in "$USB_ROOT"/.ssh/*; do
-            [ -e "$keyfile" ] || continue
-            cp "$keyfile" "$HOME/.ssh/$(basename "$keyfile")"
-        done
-        chmod 600 "$HOME/.ssh"/* 2>/dev/null || true
-        chmod 644 "$HOME"/.ssh/*.pub 2>/dev/null || true
-        [ -f "$HOME/.ssh/config" ] && chmod 600 "$HOME/.ssh/config"
-        [ -f "$HOME/.ssh/known_hosts" ] && chmod 644 "$HOME/.ssh/known_hosts"
-        say "SSH keys restored."
+        if [ -z "$(ls -A "$USB_ROOT/.ssh")" ]; then
+            say "SSH backup at $USB_ROOT/.ssh is empty; nothing to restore." >&2
+        else
+            say "Copying SSH keys..."
+            mkdir -p "$HOME/.ssh"
+            chmod 700 "$HOME/.ssh"
+            if ( cd "$USB_ROOT/.ssh" && tar --exclude='S.*' --exclude='*.sock' --exclude='sockets' --exclude='agent.*' -cf - . ) \
+                    | ( cd "$HOME/.ssh" && tar -xf - ); then
+                chmod 700 "$HOME/.ssh"
+                find "$HOME/.ssh" -type f ! -name '*.pub' ! -name 'known_hosts' -exec chmod 600 {} +
+                chmod 644 "$HOME"/.ssh/*.pub "$HOME/.ssh/known_hosts" 2>/dev/null || true
+                say "SSH keys restored."
+            else
+                say "Could not copy SSH keys from $USB_ROOT/.ssh" >&2
+            fi
+        fi
     fi
 
     # Restore git config (identity, signing, aliases, ...). Never write
