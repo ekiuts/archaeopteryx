@@ -4,7 +4,7 @@
 # Idempotent: safe to re-run. Clone the repo, cd into it, then run ./setup.sh.
 # It installs packages, installs dotfiles (via install.sh), enables services,
 # configures system files (snapper/zram), sets up git/SSH identity, and asks
-# whether to run the optional post-install.
+# whether to run the optional post-install (extras.sh).
 #
 # Git identity (name/email/signing key) is not stored in this repo. If an
 # `arch_install/` USB key backup (or a `secrets/` bundle built with
@@ -28,9 +28,9 @@ Usage: ./setup.sh [options]
 
   --copy-repo Copy repo files into $HOME (replace + back up existing
                        files) instead of symlinking them.
-  --run-post-install   Run post-install.sh without asking.
-  --skip-post-install  Skip post-install.sh without asking.
-  --post-install-only  Only run post-install.sh (skip the base setup).
+  --run-post-install   Run extras.sh without asking.
+  --skip-post-install  Skip extras.sh without asking.
+  --post-install-only  Only run extras.sh (skip the base setup).
   -h, --help           Show this help.
 
 Without a post-install option, setup.sh asks after the base install.
@@ -55,7 +55,7 @@ case "$POST_INSTALL_ACTION" in
 esac
 
 if [ "$POST_INSTALL_ONLY" = 1 ]; then
-    exec "$REPO_DIR/post-install.sh"
+    exec "$REPO_DIR/extras.sh"
 fi
 
 # ─────────────────────────────────────────────
@@ -66,7 +66,7 @@ fi
 SSH_KEY_TYPE="ed25519"
 
 # Minimal packages for a bootable Arch + Hyprland desktop.
-# Non-essential apps/tools live in ./post-install.sh.
+# Non-essential apps/tools live in ./extras.sh.
 PACKAGES=(
     amd-ucode base base-devel
     btrfs-progs efibootmgr grub grub-btrfs linux linux-firmware-amdgpu
@@ -77,7 +77,7 @@ PACKAGES=(
     hyprpwcenter hyprshot hyprshutdown hyprsunset hyprlauncher hyprlang
     waybar mako wl-clipboard cliphist brightnessctl
 
-    # Terminal + basic file manager + browser (desktop is usable out of the box)
+    # Terminal + basic file manager + text based browser (desktop is usable out of the box)
     kitty thunar thunar-archive-plugin gvfs tumbler ffmpegthumbnailer udiskie lynx
 
     # Audio (PipeWire)
@@ -445,8 +445,8 @@ esac
 
 if [ "$RUN_POST_INSTALL" = 1 ]; then
     say "Running optional post-install..."
-    if ! "$REPO_DIR/post-install.sh"; then
-        say "post-install failed (the basic setup is still complete)." >&2
+    if ! "$REPO_DIR/extras.sh"; then
+        say "extras failed (the basic setup is still complete)." >&2
     fi
 fi
 

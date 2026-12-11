@@ -12,7 +12,8 @@ fresh Arch install.
 ```
 ├── install.sh               symlink/copy repo files into $HOME
 ├── setup.sh                 one-command bootstrap for a fresh Arch install
-├── build.sh             build a self-extracting USB installer
+├── build.sh                 build a self-extracting USB installer
+├── extras.sh                optional apps/tools
 ├── README.md                this document
 ├── .bashrc / .bash_profile
 ├── config/                  mirrors ~/.config
@@ -143,7 +144,7 @@ shows a solid dark background with time + date (see `config/hypr/hyprlock.conf`)
 4. Reboot and log in at the **ly** prompt, choosing the Hyprland session.
 5. (Optional) Install extra apps/tools:
    ```sh
-   ./post-install.sh
+   ./extras.sh
    ```
 
 > Using the self-contained USB installer instead? Only step 1 applies. The
@@ -156,7 +157,7 @@ It does the following:
 
 1. Builds **paru** (AUR helper) if missing.
 2. Installs the minimal `PACKAGES` set (boot + Hyprland shell + networking/audio
-   - basics). Optional apps live in `post-install.sh`.
+   - basics). Optional apps live in `extras.sh`.
 3. Runs `install.sh` to symlink configs into `$HOME`.
 4. Enables system services: `bluetooth`, `NetworkManager`,
    `systemd-timesyncd`; configures `ufw` (deny incoming, allow outgoing + SSH)
@@ -176,7 +177,7 @@ It does the following:
    skipped.
 9. Prints a summary.
 
-`post-install.sh` contains optional packages (media, dev tools, virtualization,
+`extras.sh` contains optional packages (media, dev tools, virtualization,
 printing, diagnostics, etc.) and is intentionally separate so the base install
 stays small and reliable. `setup.sh` now asks after the base install whether to
 run it; answer `y` to install the extras or press Enter to skip.
@@ -205,7 +206,7 @@ The executable extracts the bundle to a temporary directory and runs
 - The repo's version of every dotfile is **copied** into `$HOME`; existing real
   files are never adopted back into the repo.
 - Anything replaced is moved to `~/.repo-backup/<timestamp>-<pid>/` first.
-- After the base install, it asks whether to run `post-install.sh` (default:
+- After the base install, it asks whether to run `extras.sh` (default:
   skip). Use `--run-post-install` or `--skip-post-install` to answer
   non-interactively.
 - `--post-install-only` reruns just the optional package step.

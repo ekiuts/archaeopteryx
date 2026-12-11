@@ -5,7 +5,7 @@
 # untracked, non-ignored files). Copy it to a USB stick and run it on a fresh
 # Arch install. It extracts to a temporary directory, copies the repo's version
 # of the dotfiles into $HOME (backing up anything it replaces), installs the
-# base system, and then asks whether to run the optional post-install.
+# base system, and then asks whether to run the optional post-install (extras.sh).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -38,7 +38,7 @@ while [ $# -gt 0 ]; do
     shift
 done
 
-for f in setup.sh install.sh post-install.sh config system .bashrc .bash_profile; do
+for f in setup.sh install.sh extras.sh config system .bashrc .bash_profile; do
     if [ ! -e "$ROOT/$f" ]; then
         echo "build.sh: missing required repo path: $f" >&2
         exit 1
